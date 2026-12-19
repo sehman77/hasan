@@ -169,7 +169,9 @@ linear-gradient(90deg,#06180f,#0f3a2c 45%,#0b2e22 60%,#06180f);box-shadow:inset 
 .word.g{background:var(--gg);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 .on .word.g{animation:wd 1s cubic-bezier(.2,.7,.2,1) forwards,gs 6s linear infinite}
 @keyframes wd{to{opacity:1;transform:none;filter:none}}
-#s-photo .med{position:relative;width:min(70vw,330px);aspect-ratio:1;margin:0 auto 22px}
+#s-photo .med{position:relative;width:min(50vw,250px,30vh);aspect-ratio:1;margin:12px auto 18px}
+#s-photo .line{margin:8px auto}
+.p.cg{font-size:clamp(16px,4.3vw,21px);line-height:1.95}
 .ring{position:absolute;border-radius:50%;inset:-16px;border:2px dashed rgba(216,178,106,.55);animation:spin 40s linear infinite}
 .ring.r2{inset:-30px;border:1px solid rgba(216,178,106,.35);animation-duration:60s;animation-direction:reverse}
 .ring.r2::before,.ring.r2::after{content:"✦";position:absolute;color:var(--gold2);font-size:18px;line-height:1;top:-10px;left:50%;translate:-50% 0;text-shadow:0 0 10px var(--gold)}
@@ -206,11 +208,13 @@ linear-gradient(90deg,#06180f,#0f3a2c 45%,#0b2e22 60%,#06180f);box-shadow:inset 
  <div class="ttl" data-split style="color:var(--ink)">ولا يتقاعد أثرهم</div>
 </div></section>
 
-<section class="sc" id="s-photo"><div class="box">
+<section class="sc" id="s-photo" data-start="3.2"><div class="box">
  <div class="med"><div class="halo"></div><div class="ring r2"></div><div class="ring"></div><div class="ph"><img src="p2.jpg" alt="الأستاذ حسن محمد آل مشهور"><div class="shine"></div></div></div>
  <div class="sub fade" style="animation-delay:1.4s">إلى أخي الكريم</div>
  <div class="nm gt fade" style="animation-delay:1.8s">الأستاذ حسن محمد آل مشهور</div>
  <div class="sub fade" style="animation-delay:2.3s">الموجّه الطلابي بمتوسطة بدر الكبرى</div>
+ <div class="line"></div>
+ <p class="p cg">بمناسبة تقاعدك بعد مسيرةٍ حافلةٍ بالبذل والعطاء، أزفّ إليك <b>أصدق التهاني وأطيب الدعوات</b>، مقرونةً بوفاءٍ لا تُبليه الأيام، وامتنانٍ تعجز عن استيفائه الكلمات.<br>فهنيئًا لك <b>حصاد السنين</b>، وبارك الله لك فيما بقي من العمر، وأدام عليك نعمة الصحة والعافية.</p>
 </div></section>
 
 <section class="sc"><div class="box card"><p class="p">ثَمَّة رجال لا تكفي في الثناء عليهم بلاغة العبارة، ولا تستوفي حقَّهم فصاحة البيان؛ لأن <b>مآثرهم أكبر من أن تحيط بها الكلمات</b>، ولأن ما تركوه في النفوس من جميل الأثر أعمق من أن تبلغه الأقلام.</p></div></section>
@@ -250,7 +254,7 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 document.querySelectorAll('[data-split]').forEach((e,j)=>{const g=e.classList.contains('gt');e.classList.remove('gt');e.innerHTML=e.textContent.split(' ').map((w,i)=>`<span class="word${g?' g':''}" style="animation-delay:${1.6+j*1.1+i*.3}s">${w}</span>`).join(' ')});
 const wrap=t=>t.replace(/\S+/g,w=>`<span class="w">${w}</span>`);
-document.querySelectorAll('.p').forEach(p=>{p.innerHTML=[...p.childNodes].map(n=>n.nodeType===1?`<b>${wrap(n.textContent)}</b>`:wrap(n.textContent)).join('')});
+document.querySelectorAll('.p').forEach(p=>{p.innerHTML=[...p.childNodes].map(n=>n.nodeName==='BR'?'<br>':n.nodeType===1?`<b>${wrap(n.textContent)}</b>`:wrap(n.textContent)).join('')});
 const cards=[...document.querySelectorAll('.card')];
 cards.forEach((c,k)=>c.insertAdjacentHTML('afterbegin',`<i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><span class="num">${AR(k+1)} / ${AR(cards.length)}</span>`));
 let tok=0,i=-1;
@@ -273,8 +277,8 @@ function show(n){
   s.classList.add('on',fx[i%fx.length]);
   pulse(s.id==='s-photo'||s.id==='s-big'||s.classList.contains('sig')?'burst':(i%2?'leak':'flash'));
   if(s.id==='s-big'||s.classList.contains('sig'))spark();
-  const ws=s.querySelectorAll('.w'),step=ws.length?Math.min(.29,Math.max(.12,(dur-5)*.62/ws.length)):0;
-  ws.forEach((w,k)=>setTimeout(()=>{if(my===tok)w.classList.add('in')},reduce?0:(1+k*step)*1000));
+  const ws=s.querySelectorAll('.w'),step=ws.length?Math.min(.29,Math.max(.12,(dur-5-(+s.dataset.start||1)+1)*.62/ws.length)):0;
+  const st=+s.dataset.start||1;ws.forEach((w,k)=>setTimeout(()=>{if(my===tok)w.classList.add('in')},reduce?0:(st+k*step)*1000));
  },old?700:0);
 }
 let started=false;
