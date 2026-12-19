@@ -239,12 +239,15 @@ linear-gradient(90deg,#06180f,#0f3a2c 45%,#0b2e22 60%,#06180f);box-shadow:inset 
 <style>
 #ui{position:fixed;left:0;right:0;bottom:0;z-index:10;height:8vh;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;opacity:0;transition:opacity 1.2s}
 #ui.on{opacity:1}
-#ui button{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(216,178,106,.55);background:rgba(6,20,15,.6);color:var(--gold2);font:18px/1 sans-serif;cursor:pointer}
+#tapi{position:fixed;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;z-index:11;pointer-events:none;display:grid;place-items:center;font:30px/1 sans-serif;color:var(--gold2);background:rgba(6,20,15,.65);border:1px solid var(--gold);opacity:0;direction:ltr}
+#tapi.on{animation:tp .9s ease-out}
+@keyframes tp{0%{opacity:1;transform:scale(.8)}60%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.15)}}
+#ui button{flex:none;direction:ltr;unicode-bidi:isolate;width:40px;height:40px;border-radius:50%;border:1px solid rgba(216,178,106,.55);background:rgba(6,20,15,.6);color:var(--gold2);font:18px/1 sans-serif;cursor:pointer}
 #prog{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
 #prog i{display:block;height:100%;width:0;background:var(--gg);background-size:250% 100%;animation:gs 3s linear infinite}
 </style>
 <div id="ui"><div id="prog"><i></i></div><button id="pv" aria-label="السابق">›</button><button id="pp" aria-label="إيقاف">❚❚</button><button id="nx" aria-label="التالي">‹</button><button id="mu" aria-label="كتم الصوت">🔊</button></div><video id="keep" src="k.mp4" muted loop playsinline preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;bottom:0;left:0"></video><audio id="snd" src="a.mp3" preload="auto" playsinline></audio>
-<div id="leak"></div><div id="flash"></div><div id="burst"></div><div id="grain"></div>
+<div id="tapi" aria-hidden="true"></div><div id="leak"></div><div id="flash"></div><div id="burst"></div><div id="grain"></div>
 </div>
 
 <script>
@@ -297,6 +300,7 @@ document.getElementById('go').onclick=()=>{
 document.getElementById('nx').onclick=()=>{if(i<T.length-1)seek(T[i+1]+.05)};
 document.getElementById('pv').onclick=()=>{seek(i>0?T[i-1]+.05:0)};
 pp.onclick=()=>{if(!paused){vOff=vt();paused=true;aud.pause()}else{paused=false;vAt=now();try{aud.currentTime=vOff}catch(e){}aud.play().catch(()=>{})}pp.textContent=paused?'▶':'❚❚'};
+document.getElementById('stage').addEventListener('click',e=>{if(!started||e.target.closest('button,#ui,#gate'))return;pp.click();const t=document.getElementById('tapi');t.textContent=paused?'❚❚':'▶';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')});
 const mu=document.getElementById('mu');mu.onclick=()=>{aud.muted=!aud.muted;mu.textContent=aud.muted?'🔇':'🔊';mu.setAttribute('aria-label',aud.muted?'تشغيل الصوت':'كتم الصوت')};
 document.getElementById('again').onclick=()=>{wake();seek(0);if(paused)pp.click();else aud.play().catch(()=>{})};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')document.getElementById('nx').click();if(e.key==='ArrowRight')document.getElementById('pv').click()});
