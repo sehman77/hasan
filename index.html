@@ -246,10 +246,14 @@ linear-gradient(90deg,#06180f,#0f3a2c 45%,#0b2e22 60%,#06180f);box-shadow:inset 
 #tapi.on{animation:tp .9s ease-out}
 @keyframes tp{0%{opacity:1;transform:scale(.8)}60%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.15)}}
 #ui button{flex:none;direction:ltr;unicode-bidi:isolate;width:40px;height:40px;border-radius:50%;border:1px solid rgba(216,178,106,.55);background:rgba(6,20,15,.6);color:var(--gold2);font:18px/1 sans-serif;cursor:pointer}
-#prog{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
-#prog i{display:block;height:100%;width:0;background:var(--gg);background-size:250% 100%;animation:gs 3s linear infinite}
+#prog{flex:1;height:36px;display:flex;align-items:center;cursor:pointer;touch-action:none;position:relative}
+#prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:rgba(255,255,255,.14)}
+#prog b{position:absolute;top:50%;width:16px;height:16px;margin:-8px -8px 0 0;border-radius:50%;background:var(--gold2);box-shadow:0 0 10px rgba(216,178,106,.8);pointer-events:none;transition:transform .15s}
+#prog.dg b{transform:scale(1.35)}
+.paused *,.paused *::before,.paused *::after{animation-play-state:paused!important}
+#prog i{position:relative;display:block;height:4px;border-radius:4px;width:0;background:var(--gg);background-size:250% 100%;animation:gs 3s linear infinite}
 </style>
-<div id="ui"><div id="prog"><i></i></div><button id="pv" aria-label="السابق">›</button><button id="pp" aria-label="إيقاف">❚❚</button><button id="nx" aria-label="التالي">‹</button><button id="mu" aria-label="كتم الصوت">🔊</button></div><video id="keep" src="k.mp4" muted loop playsinline preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;bottom:0;left:0"></video><audio id="snd" src="a.mp3" preload="auto" playsinline></audio>
+<div id="ui"><div id="prog" role="slider" aria-label="موضع العرض" tabindex="0"><i></i><b></b></div><button id="pv" aria-label="السابق">›</button><button id="pp" aria-label="إيقاف">❚❚</button><button id="nx" aria-label="التالي">‹</button><button id="mu" aria-label="كتم الصوت">🔊</button></div><video id="keep" src="k.mp4" muted loop playsinline preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;bottom:0;left:0"></video><audio id="snd" src="a.mp3" preload="auto" playsinline></audio>
 <div id="tapi" aria-hidden="true"></div><div id="leak"></div><div id="flash"></div><div id="burst"></div><div id="grain"></div>
 </div>
 
@@ -283,14 +287,17 @@ function show(n){
   s.classList.add('on',fx[i%fx.length]);
   pulse(s.id==='s-photo'||s.id==='s-big'||s.classList.contains('sig')?'burst':(i%2?'leak':'flash'));
   if(s.id==='s-big'||s.classList.contains('sig'))spark();
-  const ws=s.querySelectorAll('.w'),step=ws.length?Math.min(.29,Math.max(.12,(dur-5-(+s.dataset.start||1)+1)*.62/ws.length)):0;
-  const st=+s.dataset.start||1;ws.forEach(w=>w.classList.remove('hot'));ws.forEach((w,k)=>setTimeout(()=>{if(my!==tok)return;w.classList.add('in','hot');if(k)ws[k-1].classList.remove('hot');if(k===ws.length-1)setTimeout(()=>w.classList.remove('hot'),step*1500+400)},reduce?0:(st+k*step)*1000));
+  const ws=[...s.querySelectorAll('.w')],st=(+s.dataset.start||1)+(old?.7:0),step=ws.length?Math.min(.29,Math.max(.12,(dur-5-st+1)*.62/ws.length)):0;
+  s._w={ws,st,step,last:'x'};
  },old?700:0);
 }
-let started=false;
+let started=false,drag=false;
 (function tick(){
  if(started){const t=clock();let k=-1;for(let j=0;j<T.length;j++)if(t>=T[j])k=j;
-  if(k>=0&&k!==i)show(k);prog.style.width=Math.min(100,t/END*100)+'%'}
+  if(k>=0&&k!==i)show(k);if(!drag)setBar(Math.min(1,t/END));
+  const s=S[i],w=s&&s._w;if(w&&w.ws.length&&s.classList.contains('on')){const e=t-T[i],idx=reduce?w.ws.length-1:Math.min(w.ws.length-1,Math.floor((e-w.st)/w.step)),
+   hot=idx>=0&&(idx<w.ws.length-1||e<w.st+idx*w.step+w.step*1.5+.4)?idx:-1,key=idx+'|'+hot;
+   if(key!==w.last){w.last=key;w.ws.forEach((x,j)=>{x.classList.toggle('in',j<=idx);x.classList.toggle('hot',j===hot)})}}}
  requestAnimationFrame(tick)})();
 document.getElementById('go').onclick=()=>{
  const g=document.getElementById('gate');g.classList.add('open');pulse('burst');
@@ -302,8 +309,17 @@ document.getElementById('go').onclick=()=>{
 };
 document.getElementById('nx').onclick=()=>{if(i<T.length-1)seek(T[i+1]+.05)};
 document.getElementById('pv').onclick=()=>{seek(i>0?T[i-1]+.05:0)};
-pp.onclick=()=>{if(!paused){vOff=vt();paused=true;aud.pause()}else{paused=false;vAt=now();try{aud.currentTime=vOff}catch(e){}aud.play().catch(()=>{})}pp.textContent=paused?'▶':'❚❚'};
+pp.onclick=()=>{if(!paused){vOff=vt();paused=true;aud.pause()}else{paused=false;vAt=now();try{aud.currentTime=vOff}catch(e){}aud.play().catch(()=>{})}pp.textContent=paused?'▶':'❚❚';document.getElementById('stage').classList.toggle('paused',paused)};
 document.getElementById('stage').addEventListener('click',e=>{if(!started||e.target.closest('button,#ui,#gate'))return;pp.click();const t=document.getElementById('tapi');t.textContent=paused?'❚❚':'▶';t.classList.remove('on');void t.offsetWidth;t.classList.add('on')});
+const pg=document.getElementById('prog'),knob=pg.querySelector('b');
+function setBar(r){prog.style.width=r*100+'%';knob.style.right=r*100+'%'}
+const ratio=e=>{const b=pg.getBoundingClientRect();return Math.max(0,Math.min(1,(b.right-e.clientX)/b.width))};
+pg.addEventListener('pointerdown',e=>{if(!started)return;drag=true;pg.classList.add('dg');try{pg.setPointerCapture(e.pointerId)}catch(_){}setBar(ratio(e));e.preventDefault();e.stopPropagation()});
+pg.addEventListener('pointermove',e=>{if(drag)setBar(ratio(e))});
+const endDrag=e=>{if(!drag)return;drag=false;pg.classList.remove('dg');seek(ratio(e)*END)};
+pg.addEventListener('pointerup',endDrag);pg.addEventListener('pointercancel',()=>{drag=false;pg.classList.remove('dg')});
+pg.addEventListener('click',e=>e.stopPropagation());
+pg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')seek(clock()+10);if(e.key==='ArrowRight')seek(clock()-10)});
 const mu=document.getElementById('mu');mu.onclick=()=>{aud.muted=!aud.muted;mu.textContent=aud.muted?'🔇':'🔊';mu.setAttribute('aria-label',aud.muted?'تشغيل الصوت':'كتم الصوت')};
 document.getElementById('again').onclick=()=>{wake();seek(0);if(paused)pp.click();else aud.play().catch(()=>{})};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')document.getElementById('nx').click();if(e.key==='ArrowRight')document.getElementById('pv').click()});
