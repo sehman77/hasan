@@ -17,7 +17,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
 body{font:20px/2 "Amiri",serif;-webkit-tap-highlight-color:transparent}
 .gt{background:var(--gg);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gs 6s linear infinite}
 @keyframes gs{from{background-position:120% 0}to{background-position:-130% 0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){#grain,#flash,#leak{display:none!important}#man,#bgp,.ring,#med .rot{animation:none!important}}
 </style>
 </head>
 <body>
@@ -260,11 +260,12 @@ linear-gradient(90deg,#06180f,#0f3a2c 45%,#0b2e22 60%,#06180f);box-shadow:inset 
 <script>
 {
 const S=[...document.querySelectorAll('.sc')],fx=['enter-zoom','enter-slide','enter-iris','enter-rise','enter-wipe','enter-spin'];
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const reduce=false;
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 document.querySelectorAll('[data-split]').forEach((e,j)=>{const g=e.classList.contains('gt');e.classList.remove('gt');e.innerHTML=e.textContent.split(' ').map((w,i)=>`<span class="word${g?' g':''}" style="animation-delay:${1.6+j*1.1+i*.3}s">${w}</span>`).join(' ')});
 const wrap=t=>t.replace(/\S+/g,w=>`<span class="w">${w}</span>`);
 document.querySelectorAll('.p').forEach(p=>{p.innerHTML=[...p.childNodes].map(n=>n.nodeName==='BR'?'<br>':n.nodeType===1?`<b>${wrap(n.textContent)}</b>`:wrap(n.textContent)).join('')});
+document.querySelectorAll('.p .w').forEach(w=>{if(/^[،؛.:!؟]+$/.test(w.textContent)){const all=[...w.closest('.p').querySelectorAll('.w')],pv=all[all.indexOf(w)-1];if(pv){pv.textContent+=w.textContent;const sp=w.previousSibling;if(sp&&sp.nodeType===3&&!sp.textContent.trim())sp.remove();w.remove()}}});
 const cards=[...document.querySelectorAll('.card')];
 cards.forEach((c,k)=>c.insertAdjacentHTML('afterbegin',`<i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><span class="num">${AR(k+1)} / ${AR(cards.length)}</span>`));
 let tok=0,i=-1;
